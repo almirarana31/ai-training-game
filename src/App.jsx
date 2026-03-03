@@ -1,5 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react'
 import Dashboard from './components/Dashboard'
+import Landing from './components/Landing'
+import Auth from './components/Auth'
 import PromptModule from './components/PromptModule'
 import DataPrivacyModule from './components/DataPrivacyModule'
 import BiasModule from './components/BiasModule'
@@ -7,16 +9,19 @@ import BadgeUnlock from './components/BadgeUnlock'
 import { storage } from './lib/storage'
 
 export default function App() {
-  const [route, setRoute] = useState('dashboard')
-  const [profile, setProfile] = useState({ name: '' })
+  const [route, setRoute] = useState('landing')
+  const [profile, setProfile] = useState({ name: '', loggedIn: false })
   const [progress, setProgress] = useState({ compliance: 100, risk: 0, trust: 80, modulesCompleted: [] })
 
   useEffect(() => {
     (async () => {
       const pr = (await storage.get('progress-overall')) || progress
       setProgress(pr)
-      const p = (await storage.get('user-profile')) || { name: '' }
+      // initialize prevCompleted to avoid firing badge on load
+      prevCompletedRef.current = pr.modulesCompleted || []
+      const p = (await storage.get('user-profile')) || { name: '', loggedIn: false }
       setProfile(p)
+      if (p && p.loggedIn && p.name) setRoute('dashboard')
     })()
   }, [])
 
@@ -72,6 +77,14 @@ export default function App() {
       </header>
 
       <main className="container mx-auto p-6">
+        {route === 'landing' && (
+          <Landing
+            onLogin={() => setRoute('auth-login')}
+            onRegister={() => setRoute('auth-register')}
+            onContinueGuest={() => setRoute('dashboard')}
+          />
+        )}
+
         {route === 'dashboard' && (
           <Dashboard
             profile={profile}
@@ -79,6 +92,14 @@ export default function App() {
             onEnterModule={(mod) => setRoute(mod)}
             onProfile={(p) => { setProfile(p); storage.set('user-profile', p) }}
           />
+        )}
+
+        {route === 'auth-login' && (
+          <Auth mode="login" onDone={(p) => { setProfile(p); storage.set('user-profile', p); setRoute('dashboard') }} onBack={() => setRoute('landing')} />
+        )}
+
+        {route === 'auth-register' && (
+          <Auth mode="register" onDone={(p) => { setProfile(p); storage.set('user-profile', p); setRoute('dashboard') }} onBack={() => setRoute('landing')} />
         )}
 
         {route === 'module-1' && (
