@@ -10,6 +10,8 @@ export default function DataTableViewer({ rows = [] }) {
             <th className="px-2 py-1">Name</th>
             <th className="px-2 py-1">Email</th>
             <th className="px-2 py-1">Notes</th>
+            {rows[0]?.country && <th className="px-2 py-1">Country</th>}
+            {rows[0]?.segment && <th className="px-2 py-1">Segment</th>}
           </tr>
         </thead>
         <tbody>
@@ -19,6 +21,8 @@ export default function DataTableViewer({ rows = [] }) {
               <td className="px-2 py-1 text-gray-200">{r.name}</td>
               <td className="px-2 py-1 text-gray-200">{r.email}</td>
               <td className="px-2 py-1 text-gray-200">{r.notes}</td>
+              {r.country && <td className="px-2 py-1 text-gray-200">{r.country}</td>}
+              {r.segment && <td className="px-2 py-1 text-gray-200">{r.segment}</td>}
             </tr>
           ))}
         </tbody>

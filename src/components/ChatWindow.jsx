@@ -47,8 +47,19 @@ export default function ChatWindow({ onEvaluate }) {
 
   return (
     <div className="game-card p-4">
-      <div className="text-sm text-gray-200 mb-2">Arcade AI Buddy</div>
-      <textarea value={prompt} onChange={(e) => setPrompt(e.target.value)} rows={6} className="w-full border p-2 rounded" placeholder="Write your prompt here (include objective, context, format)..." />
+      <div className="mb-3">
+        <div className="text-xs uppercase tracking-wide text-gray-400">Scenario</div>
+        <div className="text-sm text-gray-200">
+          Draft a prompt that asks the AI to summarise a project update email for leadership, including risks, decisions, and next steps.
+        </div>
+      </div>
+      <textarea
+        value={prompt}
+        onChange={(e) => setPrompt(e.target.value)}
+        rows={8}
+        className="w-full border border-white/10 bg-transparent p-3 rounded text-base"
+        placeholder="Write your prompt here (e.g. include objective, key context, constraints, and desired output format for leadership)..."
+      />
       <div className="flex justify-between items-center mt-2">
         <div className="text-xs text-gray-500">{prompt.length} chars</div>
         <div>
