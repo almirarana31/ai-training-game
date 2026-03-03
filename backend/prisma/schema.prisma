@@ -1,0 +1,196 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Organization {
+  id        String   @id @default(cuid())
+  name      String
+  domain    String?  @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  deletedAt DateTime?
+
+  users     User[]
+  modules   TrainingModule[]
+  analytics AnalyticsSnapshot[]
+  auditLogs AuditLog[]
+}
+
+model User {
+  id             String   @id @default(cuid())
+  email          String   @unique
+  hashedPassword String
+  name           String
+  role           Role     @default(EMPLOYEE)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  deletedAt      DateTime?
+
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+
+  progress       UserProgress[]
+  sessions       SessionAttempt[]
+  compliance     ComplianceScore[]
+  riskIncidents  RiskIncident[]
+}
+
+enum Role {
+  EMPLOYEE
+  MANAGER
+  COMPLIANCE_ADMIN
+  SUPER_ADMIN
+}
+
+model TrainingModule {
+  id             String   @id @default(cuid())
+  key            String   @unique
+  title          String
+  description    String
+  order          Int
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  deletedAt      DateTime?
+
+  organizationId String?
+  organization   Organization? @relation(fields: [organizationId], references: [id])
+
+  scenarios      Scenario[]
+}
+
+model Scenario {
+  id          String   @id @default(cuid())
+  title       String
+  description String
+  difficulty  Int
+  moduleId    String
+  module      TrainingModule @relation(fields: [moduleId], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  deletedAt   DateTime?
+
+  interactions NPCInteraction[]
+  sessions     SessionAttempt[]
+}
+
+model NPCInteraction {
+  id           String   @id @default(cuid())
+  scenarioId   String
+  scenario     Scenario @relation(fields: [scenarioId], references: [id])
+
+  userId       String?
+  user         User?    @relation(fields: [userId], references: [id])
+
+  role         String
+  userMessage  String
+  npcResponse  String
+  modelName    String
+  temperature  Float
+  createdAt    DateTime @default(now())
+}
+
+model UserProgress {
+  id             String   @id @default(cuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id])
+
+  moduleId       String
+  module         TrainingModule @relation(fields: [moduleId], references: [id])
+
+  completionPct  Int
+  lastScore      Int?
+  lastAccessedAt DateTime @default(now())
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model ComplianceScore {
+  id             String   @id @default(cuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id])
+
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+
+  sessionId      String
+  score          Int
+  dimension      String
+  createdAt      DateTime @default(now())
+}
+
+model RiskIncident {
+  id             String   @id @default(cuid())
+  userId         String?
+  user           User?    @relation(fields: [userId], references: [id])
+
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+
+  scenarioId     String?
+  scenario       Scenario? @relation(fields: [scenarioId], references: [id])
+
+  severity       String
+  type           String
+  description    String
+  createdAt      DateTime @default(now())
+}
+
+model AuditLog {
+  id             String   @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+
+  userId         String?
+  user           User?    @relation(fields: [userId], references: [id])
+
+  sessionId      String?
+  action         String
+  details        Json
+  createdAt      DateTime @default(now())
+}
+
+model SessionAttempt {
+  id             String   @id @default(cuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id])
+
+  scenarioId     String
+  scenario       Scenario @relation(fields: [scenarioId], references: [id])
+
+  startedAt      DateTime @default(now())
+  endedAt        DateTime?
+  score          Int?
+  riskScore      Int?
+  decisionsJson  Json
+  createdAt      DateTime @default(now())
+}
+
+model AnalyticsSnapshot {
+  id             String   @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+
+  snapshotDate   DateTime
+  readinessScore Int
+  riskIndex      Int
+  data           Json
+  createdAt      DateTime @default(now())
+}
+
+model SampleCandidates {
+  id         String   @id @default(cuid())
+  scenarioId String
+  scenario   Scenario @relation(fields: [scenarioId], references: [id])
+
+  name       String
+  skills     String
+  gender     String
+  score      Float
+}
+
+
