@@ -1,0 +1,106 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body, #root {
+  height: 100%;
+}
+
+
+body {
+  background: radial-gradient(circle at 10% 10%, #091018 0%, #02030a 40%, #000000 100%);
+  color: #F5F5F5;
+  font-family: 'Segoe UI', system-ui, -apple-system, 'Roboto', 'Helvetica Neue', Arial;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Pixel font for headings */
+h1,h2,h3,h4,h5,.performance-title { font-family: 'Press Start 2P', system-ui, sans-serif; }
+
+/* Form elements and tables: ensure contrast on dark background */
+input, textarea, select { background: rgba(255,255,255,0.02); color: #F5F5F5; border: 1px solid rgba(255,255,255,0.06); }
+input::placeholder, textarea::placeholder { color: rgba(245,245,245,0.5); }
+table thead tr th { color: #FFD9F7; }
+table td { color: #F1F8FF; }
+
+
+.app-shell { min-height: 100vh; }
+
+/* Game-esque UI utilities */
+.hud {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.hud-badge {
+  background: linear-gradient(90deg,#FF5EDF,#04C2FF);
+  color: #060710;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+/* Card-based retro look */
+.game-card { background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border: 2px solid rgba(255,255,255,0.06); padding: 1rem; border-radius: 8px; }
+
+.arcade-btn { background: #FF5EDF; color: #07060a; padding: 8px 14px; border-radius: 6px; font-weight: 800; border: 2px solid rgba(0,0,0,0.2); box-shadow: 0 6px 0 rgba(0,0,0,0.3); }
+.arcade-btn.secondary { background: #04C2FF; color: #07060a }
+
+.secondary-btn { background: rgba(255,255,255,0.02); border: 2px solid rgba(255,255,255,0.04); color: #d7eef0; padding: 8px 12px; border-radius: 6px; }
+
+.progress-outer { background: rgba(255,255,255,0.03); height: 12px; border-radius: 6px; overflow: hidden; border: 1px solid rgba(255,255,255,0.04); }
+.progress-inner { height: 100%; background: linear-gradient(90deg,#FF5EDF,#04C2FF); width: 40%; transition: width 600ms cubic-bezier(.2,.8,.2,1); }
+
+.module-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+
+.badge-level { background: rgba(255,255,255,0.02); padding: 6px 10px; border-radius: 6px; font-weight: 800; }
+
+/* Micro-animations */
+.glow-btn:hover { transform: translateY(-3px) scale(1.02); transition: transform 220ms ease; }
+.secondary-btn:hover { transform: translateY(-2px); transition: transform 200ms ease; }
+.game-card { transition: transform 400ms cubic-bezier(.2,.9,.2,1), box-shadow 300ms; }
+.game-card:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(2,12,27,0.8); }
+
+@keyframes pulse-glow {
+  0% { box-shadow: 0 0 0 0 rgba(2,195,154,0.16); }
+  70% { box-shadow: 0 0 0 12px rgba(2,195,154,0.02); }
+  100% { box-shadow: 0 0 0 0 rgba(2,195,154,0.0); }
+}
+
+.hud-badge { animation: pulse-glow 2.6s infinite; }
+
+/* small attention animations */
+.attention { animation: pulse 1.4s ease-in-out infinite; }
+/* Badge modal styles */
+.badge-modal .w-24 { box-shadow: 0 10px 30px rgba(2,195,154,0.18); transform: scale(1); animation: badge-pop 520ms cubic-bezier(.2,.8,.2,1); }
+@keyframes badge-pop { 0% { transform: scale(0.6) } 60% { transform: scale(1.06) } 100% { transform: scale(1) } }
+
+/* Performance panel styling */
+.performance-title {
+  color: #062033; /* darker title color */
+  font-size: 1.375rem;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+}
+.performance-score {
+  font-size: 2.25rem;
+  font-weight: 900;
+  background: linear-gradient(90deg,#02C39A,#028090,#1E2761);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: 0 6px 18px rgba(2,195,154,0.12);
+}
+.performance-metrics .metric { background: rgba(255,255,255,0.02); padding: 10px; border-radius: 8px; }
+.metric-label { font-size: 0.8rem; color: rgba(255,255,255,0.65); }
+.metric-value { font-size: 1.25rem; font-weight: 700; color: #F5F5F5; }
+
+.performance-title, .performance-score { transition: transform 260ms ease, opacity 200ms; }
+.game-card:hover .performance-score { transform: scale(1.03); }
+
+
+@keyframes pulse { 0% { transform: scale(1) } 50% { transform: scale(1.02) } 100% { transform: scale(1) } }
+
+
